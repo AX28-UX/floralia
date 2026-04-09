@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Floralia | Plantas a todo México</title>
+
+<style>
+
+body{
+font-family:Arial;
+margin:0;
+background:#f2f6f2;
+color:#2d3a2d;
+}
+
+header{
+background:#2f6b3c;
+color:white;
+padding:20px;
+display:flex;
+justify-content:space-between;
+align-items:center;
+}
+
+.logo{
+font-size:26px;
+font-weight:bold;
+}
+
+nav a{
+color:white;
+margin:0 12px;
+text-decoration:none;
+font-weight:bold;
+}
+
+.hero{
+background:url("https://images.unsplash.com/photo-1501004318641-b39e6451bec6") center/cover;
+height:280px;
+display:flex;
+align-items:center;
+justify-content:center;
+color:white;
+font-size:40px;
+font-weight:bold;
+}
+
+.container{
+max-width:1200px;
+margin:auto;
+padding:30px;
+}
+
+.search{
+margin-bottom:20px;
+}
+
+.search input{
+width:100%;
+padding:10px;
+border-radius:6px;
+border:1px solid #ccc;
+}
+
+.products{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+gap:20px;
+}
+
+.card{
+background:white;
+border-radius:10px;
+padding:15px;
+box-shadow:0 4px 12px rgba(0,0,0,0.1);
+text-align:center;
+}
+
+.card img{
+width:100%;
+height:180px;
+object-fit:cover;
+border-radius:8px;
+}
+
+button{
+background:#2f6b3c;
+border:none;
+color:white;
+padding:8px 14px;
+border-radius:6px;
+cursor:pointer;
+margin-top:6px;
+}
+
+button:hover{
+background:#24552f;
+}
+
+.cartPanel{
+position:fixed;
+right:0;
+top:0;
+width:320px;
+height:100%;
+background:white;
+box-shadow:-3px 0 10px rgba(0,0,0,0.2);
+padding:20px;
+display:none;
+overflow:auto;
+}
+
+.cartBtn{
+position:fixed;
+right:20px;
+bottom:20px;
+background:#2f6b3c;
+color:white;
+padding:14px;
+border-radius:40px;
+cursor:pointer;
+font-size:18px;
+}
+
+footer{
+background:#1f3f29;
+color:white;
+text-align:center;
+padding:20px;
+margin-top:40px;
+}
+
+.orders{
+background:white;
+padding:20px;
+border-radius:10px;
+margin-top:40px;
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+<div class="logo">🌿 Floralia</div>
+
+<nav>
+<a href="#catalogo">Plantas</a>
+<a href="#pedidos">Pedidos</a>
+</nav>
+
+</header>
+
+<div class="hero">
+Plantas de Tenango de las Flores 🌸
+</div>
+
+<section class="container" id="catalogo">
+
+<h2>Catálogo</h2>
+
+<div class="search">
+<input id="buscar" placeholder="Buscar planta..." onkeyup="buscar()">
+</div>
+
+<div class="products" id="productos"></div>
+
+</section>
+
+<section class="container orders" id="pedidos">
+
+<h2>Pedidos recibidos</h2>
+
+<ul id="listaPedidos"></ul>
+
+</section>
+
+<div class="cartBtn" onclick="abrirCarrito()">
+🛒 <span id="cartCount">0</span>
+</div>
+
+<div class="cartPanel" id="carritoPanel">
+
+<h2>Carrito</h2>
+
+<div id="carritoLista"></div>
+
+<h3>Total: $<span id="totalCarrito">0</span> MXN</h3>
+
+<button onclick="finalizarCompra()">Finalizar compra</button>
+
+</div>
+
+<footer>
+
+Floralia © 2026  
+Plantas cultivadas en Tenango de las Flores 🌿
+
+</footer>
+
+<script>
+
+let productos = JSON.parse(localStorage.getItem('productosFloralia')) || [
+
+{name:'Hortensia',precio:150,img:'https://upload.wikimedia.org/wikipedia/commons/4/47/Hydrangea_macrophylla_flower.jpg'},
+
+{name:'Azalea',precio:120,img:'https://upload.wikimedia.org/wikipedia/commons/3/3c/AzaleaPink.jpg'},
+
+{name:'Suculenta',precio:80,img:'https://upload.wikimedia.org/wikipedia/commons/3/37/Succulent_plants.jpg'}
+
+]
+
+let carrito=[]
+
+function mostrarProductos(lista=productos){
+
+let cont=document.getElementById("productos")
+
+cont.innerHTML=""
+
+lista.forEach((p,i)=>{
+
+cont.innerHTML+=`
+
+<div class="card">
+
+<img src="${p.img}">
+
+<h3>${p.name}</h3>
+
+<p>$${p.precio} MXN</p>
+
+<button onclick="agregarCarrito(${i})">Agregar</button>
+
+</div>
+
+`
+
+})
+
+}
+
+function buscar(){
+
+let texto=document.getElementById("buscar").value.toLowerCase()
+
+let filtrados=productos.filter(p=>p.name.toLowerCase().includes(texto))
+
+mostrarProductos(filtrados)
+
+}
+
+function agregarCarrito(i){
+
+carrito.push(productos[i])
+
+document.getElementById("cartCount").innerText=carrito.length
+
+actualizarCarrito()
+
+}
+
+function abrirCarrito(){
+
+let panel=document.getElementById("carritoPanel")
+
+panel.style.display=panel.style.display==="block"?"none":"block"
+
+}
+
+function actualizarCarrito(){
+
+let lista=document.getElementById("carritoLista")
+
+lista.innerHTML=""
+
+let total=0
+
+carrito.forEach((p,i)=>{
+
+total+=Number(p.precio)
+
+lista.innerHTML+=`
+
+<p>
+
+${p.name} - $${p.precio}
+
+<button onclick="eliminar(${i})">❌</button>
+
+</p>
+
+`
+
+})
+
+document.getElementById("totalCarrito").innerText=total
+
+}
+
+function eliminar(i){
+
+carrito.splice(i,1)
+
+document.getElementById("cartCount").innerText=carrito.length
+
+actualizarCarrito()
+
+}
+
+function finalizarCompra(){
+
+if(carrito.length===0){
+
+alert("Carrito vacío")
+
+return
+
+}
+
+let nombre=prompt("Nombre del cliente")
+
+let direccion=prompt("Dirección de envío")
+
+let telefono=prompt("Teléfono")
+
+if(!nombre||!direccion||!telefono){
+
+alert("Debes completar tus datos")
+
+return
+
+}
+
+let total=0
+
+let lista=carrito.map(p=>{
+
+total+=Number(p.precio)
+
+return p.name
+
+}).join(", ")
+
+registrarPedido(lista,total,nombre,direccion,telefono)
+
+carrito=[]
+
+actualizarCarrito()
+
+document.getElementById("cartCount").innerText=0
+
+alert("Pedido registrado")
+
+}
+
+function registrarPedido(productos,total,nombre,direccion,telefono){
+
+let pedidos=JSON.parse(localStorage.getItem("pedidosFloralia"))||[]
+
+pedidos.push({
+
+productos,
+
+total,
+
+nombre,
+
+direccion,
+
+telefono,
+
+fecha:new Date().toLocaleString()
+
+})
+
+localStorage.setItem("pedidosFloralia",JSON.stringify(pedidos))
+
+mostrarPedidos()
+
+}
+
+function mostrarPedidos(){
+
+let pedidos=JSON.parse(localStorage.getItem("pedidosFloralia"))||[]
+
+let lista=document.getElementById("listaPedidos")
+
+lista.innerHTML=""
+
+pedidos.forEach(p=>{
+
+lista.innerHTML+=`
+
+<li>
+
+<strong>${p.nombre}</strong><br>
+
+📦 ${p.productos}<br>
+
+💰 $${p.total} MXN<br>
+
+📍 ${p.direccion}<br>
+
+📞 ${p.telefono}<br>
+
+🕒 ${p.fecha}
+
+</li><br>
+
+`
+
+})
+
+}
+
+mostrarProductos()
+
+mostrarPedidos()
+
+</script>
+
+</body>
+</html>
